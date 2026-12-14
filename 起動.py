@@ -5,6 +5,8 @@
 他の PC で データ集約.py を実行するための入口。
 Python のバージョンを確認し、pandas が無ければこの Python へ入れたあと、
 同じフォルダの データ集約.py を、書き換えずにそのまま起動する。
+
+生データの場所は、下の RAW_DATA_DIR を書き換える。
 """
 
 import subprocess
@@ -15,6 +17,17 @@ ORIGINAL_NAME = "データ集約.py"
 MIN_PYTHON = (3, 9)
 MIN_PANDAS = (2, 0)
 PANDAS_SPEC = "pandas>=2"
+
+# ============================================================
+# 生データの場所（この1行を自由に書き換える）
+# ============================================================
+# 起動.py からの相対パスでも、絶対パスでもよい。前後の空白と " ' は無視する。
+#
+#   RAW_DATA_DIR = "data"          # 起動.py と同じ場所の data フォルダ
+#   RAW_DATA_DIR = "/data"         # /data フォルダ
+#   RAW_DATA_DIR = "C:/data"       # Windows の任意のフォルダ（\ でも / でもよい）
+#   RAW_DATA_DIR = ""              # 空なら、実行時にパスを入力する
+RAW_DATA_DIR = "data"
 
 
 def main():
@@ -45,9 +58,45 @@ def main():
             sys.exit(1)
 
     print(f"pandas {version_text} を使用します。")
+    raw_data_dir = resolve_raw_data_dir(RAW_DATA_DIR, script.parent)
+    if raw_data_dir is not None and not raw_data_dir_exists(raw_data_dir):
+        sys.exit(1)
+    sys.exit(run_original(script, raw_data_dir))
+
+
+def resolve_raw_data_dir(raw, base_dir):
+    """設定文字列を入力フォルダの Path にする。空なら None（実行時に入力）。"""
+    text = str(raw).strip().strip('"').strip("'").strip()
+    if text == "":
+        return None
+    path = Path(text).expanduser()
+    if not path.is_absolute():
+        path = base_dir / path
+    return path
+
+
+def raw_data_dir_exists(path):
+    if path.exists() and path.is_dir():
+        return True
+    print("[エラー] 生データのフォルダが見つかりません。")
+    print(f"  設定 RAW_DATA_DIR: {RAW_DATA_DIR}")
+    print(f"  探した場所: {path}")
+    print("  起動.py の RAW_DATA_DIR を、実在するフォルダに書き換えてください。")
+    print("  空文字にすると、実行時にパスを入力できます。")
+    return False
+
+
+def run_original(script, raw_data_dir):
+    """データ集約.py を起動する。raw_data_dir があればそのパスを渡す。"""
+    if raw_data_dir is not None:
+        print(f"生データ: {raw_data_dir}", flush=True)
     print(f"{ORIGINAL_NAME} を実行します。", flush=True)
-    completed = subprocess.run([sys.executable, str(script)])
-    sys.exit(completed.returncode)
+    command = [sys.executable, str(script)]
+    if raw_data_dir is None:
+        completed = subprocess.run(command)
+    else:
+        completed = subprocess.run(command, input=str(raw_data_dir) + "\n", text=True)
+    return completed.returncode
 
 
 def pandas_version_ok(text):
