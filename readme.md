@@ -12,9 +12,11 @@
 
 ```
 （任意の場所）
-├─ 起動.py                      ← これを実行する。生データの場所はここの RAW_DATA_DIR
+├─ 起動.bat                     ← Windows ではこれを実行する（インストール不要）
+├─ 起動.py                      ← 生データの場所はここの RAW_DATA_DIR
 ├─ データ集約.py                ← 集約処理の本体。起動.py がこのファイルを起動する
 ├─ readme.md
+├─ python/                      ← Windows 64bit 用の Python 3.13 と pandas。このままコピーする
 ├─ data/                        ← 初期設定の生データ（RAW_DATA_DIR = "data"）
 │   ├─ 20260812_1537_postcheck_ESX001_250731_吸着_ch2_T3-a_ad_2116_bc71a24e/
 │   │   └─ result/
@@ -102,11 +104,11 @@ YYYYMMDD_HHMM_postcheck_ロット番号_そのロットが動いた日付_工程
 
 ## 6. 実行方法
 
-他の PC では `起動.py` を実行する。Python 3.9 以上があれば、pandas は入っていなくてよい。`起動.py` が次を行ってから、同じフォルダの `データ集約.py` をそのまま実行する。
+Windows（64bit）では、フォルダごとコピーして `起動.bat` をダブルクリックする。`python` フォルダに Python 3.13.17 と pandas 3.1.2（numpy なども含む）が入っている。Python のインストールも、`pip install` も、ネット接続も要らない。
 
-- Python が 3.9 未満なら、メッセージを出して終了する
-- pandas 2 以上が無ければ、実行中の Python に `pip` で入れる（numpy などは一緒に入る）。初回だけネット接続が必要
-- 2 回目以降、条件を満たしていればインストールはしない
+`起動.bat` は同梱の `python\python.exe` で `起動.py` を実行し、`起動.py` が同じフォルダの `データ集約.py` をそのまま起動する。
+
+この `python.exe` は Windows 64bit 用です。Mac や Linux では動きません。そちらでは Python 3.9 以上を用意し、`python3 起動.py` を実行します。pandas が無ければ、そのときだけ `起動.py` がインストールします。
 
 生データの場所は、`起動.py` の先頭にある `RAW_DATA_DIR` に書く。初期値は `data` で、`起動.py` と同じ場所の `data` フォルダを読む。別の場所にするときは、この1行だけを書き換える。
 
@@ -123,14 +125,12 @@ RAW_DATA_DIR = "data"      # 起動.py と同じ場所の data フォルダ
 
 手順
 
-1. Python 3.9 以上を入れる
-   - Windows では、インストール時に「Add python.exe to PATH」にチェックする
+1. フォルダをそのままコピーする（`python` フォルダを省かない）
 2. 生データを置く
-   - 初期設定のまま使うときは、`起動.py` と同じ場所に `data` フォルダを作り、その直下へ結果フォルダを入れる
+   - 初期設定のまま使うときは、`起動.bat` と同じ場所に `data` フォルダを作り、その直下へ結果フォルダを入れる
    - 別の場所（`/data` や `C:\data` など）を使うときは、`起動.py` の `RAW_DATA_DIR` をそのパスに書き換える
-3. VS Code で `起動.py` を開き、実行する（▷ ボタン、またはターミナルで `python 起動.py`）
-   - `python` が無いときは、Windows では `py 起動.py`、Mac / Linux では `python3 起動.py`
-4. `output/` に集約 csv が出力される
+3. `起動.bat` をダブルクリックする
+4. `output/` に集約 csv が出力される。最後に表示が残るので、確認してからキーを押して閉じる
 
 `RAW_DATA_DIR` を空にした場合だけ、実行時にパスを入力する。エクスプローラーの「パスのコピー」を貼り付けてよい（`"` 付きのままで OK）。
 
@@ -138,7 +138,9 @@ RAW_DATA_DIR = "data"      # 起動.py と同じ場所の data フォルダ
 入力フォルダのパスを入力してください: "C:\work\postcheck_results"
 ```
 
-pandas を自分で入れる場合のコマンドは次のとおり。入れたあとは `python データ集約.py` でも同じ処理が動く。
+Mac や Linux で pandas を自分で入れる場合のコマンドは次のとおりです。入れたあとは `python3 データ集約.py` でも同じ処理が動く。
+
+`python` フォルダは約 110MB です。Windows ではこのフォルダごと渡せば、相手の PC に Python が入っていなくても動きます。
 
 ```
 python -m pip install "pandas>=2"
@@ -148,8 +150,8 @@ python -m pip install "pandas>=2"
 
 | 表示 | 対処 |
 |---|---|
-| Python 3.9 以上が必要 | Python を 3.9 以上にする。Windows では PATH へ追加する |
-| pandas をインストールできませんでした | ネット接続を確認する。上の手動コマンドを実行する。禁止されている PC では管理者に導入を依頼する |
+| python\python.exe がありません | `python` フォルダを含めて、フォルダごとコピーする |
+| 同梱の pandas を読み込めませんでした | `python\Lib\site-packages` が残っているか確認する |
 | 同じフォルダに データ集約.py がありません | `起動.py` と `データ集約.py` を同じフォルダに置く |
 | 生データのフォルダが見つかりません | `起動.py` の `RAW_DATA_DIR` を、実在するフォルダのパスにする |
 

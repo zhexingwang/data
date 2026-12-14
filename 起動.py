@@ -3,8 +3,8 @@
 起動.py
 
 他の PC で データ集約.py を実行するための入口。
-Python のバージョンを確認し、pandas が無ければこの Python へ入れたあと、
-同じフォルダの データ集約.py を、書き換えずにそのまま起動する。
+Windows 64bit では、同じフォルダの python を使って 起動.bat から起動する。
+その場合、Python も pandas もインストールしない。
 
 生データの場所は、下の RAW_DATA_DIR を書き換える。
 """
@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 ORIGINAL_NAME = "データ集約.py"
+BUNDLED_PYTHON = Path("python") / "python.exe"
 MIN_PYTHON = (3, 9)
 MIN_PANDAS = (2, 0)
 PANDAS_SPEC = "pandas>=2"
@@ -48,6 +49,11 @@ def main():
     print("環境を確認しています...", flush=True)
     version_text = pandas_version_text()
     if not pandas_version_ok(version_text):
+        if using_bundled_python():
+            print("[エラー] 同梱の pandas を読み込めませんでした。")
+            print(f"  使用中の Python: {sys.executable}")
+            print("  python フォルダが欠けずにコピーされているか確認してください。")
+            sys.exit(1)
         if not install_pandas():
             sys.exit(1)
         version_text = pandas_version_text()
@@ -62,6 +68,19 @@ def main():
     if raw_data_dir is not None and not raw_data_dir_exists(raw_data_dir):
         sys.exit(1)
     sys.exit(run_original(script, raw_data_dir))
+
+
+def bundled_python_path():
+    return Path(__file__).resolve().parent / BUNDLED_PYTHON
+
+
+def using_bundled_python():
+    """起動.bat が同梱の python.exe で動かしているとき True。"""
+    expected = bundled_python_path()
+    try:
+        return expected.is_file() and Path(sys.executable).resolve() == expected.resolve()
+    except OSError:
+        return False
 
 
 def resolve_raw_data_dir(raw, base_dir):
