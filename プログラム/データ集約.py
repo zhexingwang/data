@@ -17,7 +17,7 @@ import pandas as pd
 # 設定
 # ============================================================
 TARGET_CSV = Path("result") / "postcheck_predictions.csv"
-OUTPUT_DIR = Path(__file__).resolve().parent.parent / "output"   # data と同じ階層
+OUTPUT_DIR = Path(__file__).resolve().parent / "output"   # スクリプトの場所を基準
 SUBSTANCE_ORDER = ["Toc-g", "Toc-a", "T3-a", "T3-g", "LA", "OA", "OH", "AA"]
 CURVE_PROCESS_ORDER = ["ad", "de", "ester"]
 PROCESSES = ["吸着", "脱離", "再生"]
