@@ -2,8 +2,8 @@
 """
 起動.py
 
-他の PC で データ集約.py を実行するための入口。
-Windows 64bit では、同じフォルダの python を使って 起動.bat から起動する。
+他の PC で データ集約.py を実行するための入口。このファイルは プログラム フォルダの中にある。
+Windows 64bit では、1つ上の 起動.bat が、このフォルダの python で起動する。
 その場合、Python も pandas もインストールしない。
 
 生データの場所は、下の RAW_DATA_DIR を書き換える。
@@ -24,11 +24,11 @@ PANDAS_SPEC = "pandas>=2"
 # ============================================================
 # 起動.py からの相対パスでも、絶対パスでもよい。前後の空白と " ' は無視する。
 #
-#   RAW_DATA_DIR = "data"          # 起動.py と同じ場所の data フォルダ
+#   RAW_DATA_DIR = "../data"       # 起動.bat の隣にある data フォルダ
 #   RAW_DATA_DIR = "/data"         # /data フォルダ
 #   RAW_DATA_DIR = "C:/data"       # Windows の任意のフォルダ（\ でも / でもよい）
 #   RAW_DATA_DIR = ""              # 空なら、実行時にパスを入力する
-RAW_DATA_DIR = "data"
+RAW_DATA_DIR = "../data"
 
 
 def main():
@@ -52,7 +52,7 @@ def main():
         if using_bundled_python():
             print("[エラー] 同梱の pandas を読み込めませんでした。")
             print(f"  使用中の Python: {sys.executable}")
-            print("  python フォルダが欠けずにコピーされているか確認してください。")
+            print("  プログラム\\python フォルダが欠けずにコピーされているか確認してください。")
             sys.exit(1)
         if not install_pandas():
             sys.exit(1)
@@ -91,7 +91,7 @@ def resolve_raw_data_dir(raw, base_dir):
     path = Path(text).expanduser()
     if not path.is_absolute():
         path = base_dir / path
-    return path
+    return path.resolve()
 
 
 def raw_data_dir_exists(path):
